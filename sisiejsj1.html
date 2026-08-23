@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+		<meta name="keywords" content="WeAreDevs, forum, list, subcategory, threads, community" />
+        <meta name="description" content="Threads list for the Complaints subcategory on WeAreDevs" />
+        
+		<title>Complaints - WeAreDevs</title>
+		
+		<link rel="shortcut icon" href="/favicon.ico" />
+<link href="/css/main.css?v=27&v2=13" rel="stylesheet" type="text/css">
+<link href="/css/themes/night.css?v=27&v2=4" rel="stylesheet" type="text/css">
+<link href="/css/navheader.css?v=27&v2=8" rel="stylesheet" type="text/css">
+<link href="/css/roles.css?v=27&v2=3" rel="stylesheet" type="text/css">
+<link rel="manifest" href="/manifest.json?v2=2" />
+
+<script type="text/javascript" src="/js/timestamp.js?v=27&v2=4"></script>
+<script type="text/javascript" src="/js/utils.js?v=27&v2=3"></script>
+<script type="text/javascript" src="/js/oembed.js?v=27&v2=28"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-46VWDGRLXJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-46VWDGRLXJ');
+</script>
+        <link href="/css/forum/forum.css?v=27&v2=3" rel="stylesheet" type="text/css">
+        <link rel="canonical" href="/forum/Complaints" />
+	</head>
+	<body class="container">
+		<header id="navigationbar" class="border1-bottom">
+    <span class="menu-toggle "></span>
+    <ul class="navItems">
+        <li class='navItem'><a id="foologo" href="/exploits" title="WeAreDevs">WeAreDevs</a></li>
+        <li class='navItem'><a href="/exploits" title="Featured releases page">Exploits</a></li>
+        <li class='navItem navHeader_dropmenu'>
+            <a href="/scripts" title="Featured scripts page">Scripts</a>
+            <div class="menu round border1">
+                <a href='/scripts'>Search</a>
+                <a href='/scripts/upload'>Upload</a>
+                <a href="/forum/t/37448">API</a>
+            </div>
+        </li>
+        <li class='navItem'><a title="Speak with the community" href="/forum">Forum</a></li>
+        <li class='navItem'><a href="/obfuscator" title="Protect your LuaU scripts">Lua Obfuscator</a></li>
+        
+        <li class='navItem'><a title="Visual demonstration of our exploits" href="https://www.youtube.com/@WeAreDevsExploits" class="icon youtube"></a></li>
+        <li class='navItem'><a title="Alternative contact with the community" href="https://wearedevs.net/discord" class="icon discord"></a></li>
+        
+        <li class='navItem' style="margin-left: auto;"><a href="/login">Login</a></li>
+        
+    </ul>
+	
+	<script>
+        //Used to send logout request to API
+		function logout(){
+            if(!confirm("You are about to logout")) return
+
+            fetch('/api/account/logout', {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+            })
+            .then(res => res.json())
+            .then(res => {
+                if(res.success) window.location.reload()
+                else {
+                    if(res.reason) alert("Error: " + res.reason)
+                    else alert("An unexpected error occured...")
+                }
+            })
+            .catch(()=>alert("Failed to contact the server or an unexpected response was received..."))
+        }
+
+        async function DeleteNotifications(options){
+            //Prepare data
+            let documentID
+            let notificationElement
+            if(typeof options === "object") {
+                if(options.chatroom) {
+                    notificationElement = document.querySelector(`a[data-chatroom="${options.chatroom}"]`).parentElement.parentElement
+                    documentID = notificationElement.getAttribute('data-id')
+                }
+            }
+            else {
+                //Plainly received the notification document id
+                documentID = options
+                notificationElement = document.querySelector(`.notification[data-id="${documentID}"]`)
+            }
+            
+            //Requests API to delete notification from server database
+            await fetch('/api/notifications', {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: documentID
+                })
+            })
+            .then(res => res.json())
+
+            // UI management
+            //Only deleted one notification
+            if(documentID) {
+                let notificationsContainer = document.querySelector('.notifications')
+                var numNotifs = notificationsContainer.childElementCount
+                document.querySelector(".notifcount").innerHTML = numNotifs - 1
+                if(numNotifs <= 1){
+                    notificationsContainer.innerHTML = "No notifications"
+                    document.querySelector(".notifcount").remove()
+                    document.querySelector(".deleteallnotifs").remove()
+                    document.querySelector(".menu-toggle-notif").classList.remove("menu-toggle-notif")
+                }
+                notificationElement.remove()
+            }
+            //The server will default to delete everything because there is no specified id
+            else {
+                document.getElementsByClassName("notifications")[0].innerHTML = "<p>No notifications...</p>"
+                document.getElementsByClassName("notifcount")[0].style.display = "none"
+                document.getElementsByClassName("menu-toggle-notif")[0].classList.remove("menu-toggle-notif")
+                document.querySelector('.deleteallnotifs').style.display = 'none'
+            }
+        }
+        
+        // Listen to all clicks on the document
+        document.addEventListener('click', function (event) {
+            if (event.target.classList.contains('message-notif')){
+                var parent = event.target.parentElement.parentElement
+                var id = parent.getAttribute("data-id")
+
+                DeleteNotifications(id)
+            }
+            //Navigation options display toggle (Mobile view)
+            else if(event.target.classList.contains('menu-toggle')){
+                if(document.getElementsByClassName("navItems")[0].style.display !== "flex"){
+                    document.getElementsByClassName("navItems")[0].style.display = "flex"
+                    document.getElementsByClassName("menu-toggle-notif")[0].classList.remove("menu-toggle-notif")
+                }
+                else {
+                    document.getElementsByClassName("navItems")[0].style.display = "none"
+                    if(document.getElementsByClassName("notification").length > 0) 
+                        document.getElementsByClassName("menu-toggle")[0].classList.add("menu-toggle-notif")
+                }
+            }
+            //Drop-menu toggle
+            else if(event.target.classList.contains('dropmenu-title')){
+                if(event.target.parentElement.getElementsByClassName("menu")[0].style.display !== "block"){
+                    event.target.parentElement.getElementsByClassName("menu")[0].style.display = "block"
+                }
+                else event.target.parentElement.getElementsByClassName("menu")[0].style.display = "none"
+
+                event.target.parentElement.onmouseleave = () => event.target.parentElement.getElementsByClassName("menu")[0].style.display = "none"
+            } 
+        })
+    </script>
+</header>
+        <div class="mainxchat">
+            <div>
+                <main class="screenPadding gapchildren" style="max-width: 1100px; margin: auto">
+                    <div class="round border1 padding">
+                        <p><a href="/forum">Forum</a> ></p>
+                        <h1>Complaints</h1>
+                        <p>Have a problem? Let the community know and someone may help. Also useful for developers to gauge issues.</p>
+                    </div>
+                    <div class="forumMenu">
+                        <select id="order" class="border1">
+                            <option value="latestthread">Sort latest topic</option>
+                            <option value="latestactive">Sort latest active</option>
+                        </select>
+                        <input id="searchbar" class="border1" type="text" placeholder="Search..." autocomplete="off"/>
+                         
+                        <a href="/forum/Complaints/newthread" class="round border1 padding">New Thread</a>
+                        
+                    </div>
+                    <table class="forumcontainer round border1 padding">
+                        <thead>
+                            <tr>
+                                
+                                <th>Topic</th>
+                                <th class="not-mobile">Replies</th>
+                                <th class="not-mobile">Views</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/18461">
+                                        <span class="pin" title="This thread contains important imformation."></span> 
+                                        Please read this before posting in complaints (Common issues and fixes)
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=17308">Vader</a>
+                                            - <script>document.write(TimeStamp.Beautify('Sat Jan 30 2021 23:34:30 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">0</td>
+                                <td class="not-mobile">18150</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/19743">
+                                        <span class="pin" title="This thread contains important imformation."></span> 
+                                        Sub-forum Rules
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=17308">Vader</a>
+                                            - <script>document.write(TimeStamp.Beautify('Sun Mar 21 2021 01:54:02 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">0</td>
+                                <td class="not-mobile">4221</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/37007">
+                                        <span class="pin" title="This thread contains important imformation."></span> 
+                                        Baseless Malware Accusations Don&#39;t Hold Value
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=53326">_realnickk</a>
+                                            - <script>document.write(TimeStamp.Beautify('Sat Mar 15 2025 04:48:54 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">0</td>
+                                <td class="not-mobile">25073</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38222">
+                                         
+                                        JJSploit is crashing my roblox.
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=223657">luisgamercool23</a>
+                                            - <script>document.write(TimeStamp.Beautify('Tue Aug 11 2026 15:23:37 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">1</td>
+                                <td class="not-mobile">370</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38220">
+                                         
+                                        JJsploit getting rid of Audio
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=230352">Null_Void906</a>
+                                            - <script>document.write(TimeStamp.Beautify('Sun Aug 09 2026 14:42:53 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">0</td>
+                                <td class="not-mobile">190</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38216">
+                                         
+                                        jjsploit crashing my roblox
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=232856">chinesegamer</a>
+                                            - <script>document.write(TimeStamp.Beautify('Thu Aug 06 2026 23:49:45 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">1</td>
+                                <td class="not-mobile">507</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38214">
+                                         
+                                        jjsploit lua executor is crashing my roblox
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=232844">Mishuuu</a>
+                                            - <script>document.write(TimeStamp.Beautify('Thu Aug 06 2026 12:25:10 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">0</td>
+                                <td class="not-mobile">321</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38211">
+                                         
+                                        Initialize Function not found in DLL
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=216328">A_Tomodar_</a>
+                                            - <script>document.write(TimeStamp.Beautify('Wed Aug 05 2026 11:27:55 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">2</td>
+                                <td class="not-mobile">593</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38208">
+                                         
+                                        someone help me please
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=232805">BeeEating_2140</a>
+                                            - <script>document.write(TimeStamp.Beautify('Wed Aug 05 2026 02:47:39 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">0</td>
+                                <td class="not-mobile">312</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38205">
+                                         
+                                        jjsploit still broken
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=231587">schulzo</a>
+                                            - <script>document.write(TimeStamp.Beautify('Mon Aug 03 2026 20:56:53 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">1</td>
+                                <td class="not-mobile">462</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38199">
+                                         
+                                        roblox freezes when i try to run a script
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=232704">6767676767mango</a>
+                                            - <script>document.write(TimeStamp.Beautify('Fri Jul 31 2026 23:32:08 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">1</td>
+                                <td class="not-mobile">435</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38198">
+                                         
+                                        Gives a ERR_ADDRESS_UNREACHABLE when trying to install solara v3
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=232682">killakorb</a>
+                                            - <script>document.write(TimeStamp.Beautify('Fri Jul 31 2026 04:35:57 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">1</td>
+                                <td class="not-mobile">344</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38194">
+                                         
+                                        JJsploit update not working?
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=232643">RobloxTest19884</a>
+                                            - <script>document.write(TimeStamp.Beautify('Wed Jul 29 2026 23:13:07 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">2</td>
+                                <td class="not-mobile">453</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38190">
+                                         
+                                        it keeps crashing and saying settings failed to save i need help pls i have everything ...
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=232606">devily51</a>
+                                            - <script>document.write(TimeStamp.Beautify('Mon Jul 27 2026 19:16:59 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">0</td>
+                                <td class="not-mobile">453</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38188">
+                                         
+                                        critical error
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=232587">iahfurwhfeaufeu</a>
+                                            - <script>document.write(TimeStamp.Beautify('Mon Jul 27 2026 03:08:15 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">0</td>
+                                <td class="not-mobile">383</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38187">
+                                         
+                                        JJSploit crashing my roblox
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=232540">entercont</a>
+                                            - <script>document.write(TimeStamp.Beautify('Sat Jul 25 2026 11:59:18 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">1</td>
+                                <td class="not-mobile">628</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38181">
+                                         
+                                        Jssxploit is not working.
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=185669">wold1247</a>
+                                            - <script>document.write(TimeStamp.Beautify('Sat Jul 18 2026 22:42:29 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">0</td>
+                                <td class="not-mobile">677</td>
+                            </tr>
+                        
+                            
+                            <tr>
+                                
+                                <td>
+                                    <a class="thread-title" href="/forum/t/38176">
+                                         
+                                        JJ sploit don&#39;t works
+                                    </a>
+                                    <p style="font-size: 12; color: gray">
+                                        <a href="/profile?uid=232352">CYKA</a>
+                                            - <script>document.write(TimeStamp.Beautify('Fri Jul 17 2026 02:04:43 GMT+0000 (Coordinated Universal Time)'))</script>
+                                    </a>
+                                </td>
+                                <td class="not-mobile">0</td>
+                                <td class="not-mobile">691</td>
+                            </tr>
+                        
+                        </tbody>
+                    </table>
+                    <div style="display: flex">
+                        <div class="round border1" style="flex: 1; margin-right: 15px;">
+                            <div id="paginator" class="padding" style="text-align: center; display: flex; justify-content: space-around;">
+                                
+                                
+                                <p>1</p>
+                                <span onclick="ChangePage('2')"> > </span> 
+                                <span onclick="ChangePage('313')"> >> </span> 
+                            </div>
+                        </div>
+                         
+                        <a href="/forum/Complaints/newthread" class="round border1 padding">New Thread</a>
+                        
+                    </div>
+                    <div class="border1 round padding gapchildren">
+                        <h3>Users browsing Complaints:</h3>
+                        <div>
+    <p>
+        ( Members: 0, Guests: 2, Total: 2 )
+        
+    </p>
+</div>
+                    </div>
+		            <footer>
+	<ul class="footerlinks">
+		<li><a href="/terms-of-service" title="Terms of Service">Terms of Use</a></li>
+		<li><a href="/privacy" title="Privacy Policy">Privacy</a></li>
+		<li><a href="/guidelines">Guidelines</a></li>
+		<li class="footer-notifs"><span class="pointer" onclick="subNotifications()">Notifications</span></li>
+		<li><a href="/faq">FAQ</a></li>
+		<li><a href="/forum/Complaints">Help</a></li>
+		<li><a href="/home#submission">Exploit Submission</a></li>
+	</ul>
+	<br/>
+	<br/>
+	<p>© <script>document.write(new Date().getFullYear())</script> WeAreDevs</p>
+</footer>
+
+<!-- Push notifications setup -->
+<script>
+	var registration = null
+
+	const canPrompt = () => Notification.permission === "default" && (!localStorage.getItem("notifsLastPrompted") || (Date.now() - +localStorage.getItem("notifsLastPrompted")) / 864e5 > 7)
+
+	//Notifications are blocked
+	if (!canPrompt()) document.querySelector(".footer-notifs").remove()
+	
+	function urlBase64ToUint8Array(base64String) {
+		const padding = '='.repeat((4 - base64String.length % 4) % 4);
+		const base64 = (base64String + padding)
+			.replace(/\-/g, '+')
+			.replace(/_/g, '/')
+		;
+		const rawData = window.atob(base64);
+		return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+	}
+	
+	function subNotifications() {
+		//Check if push manager is supported on this browser
+		if (!(registration && ('PushManager' in window))) return
+
+		if (!canPrompt()) return
+
+		//Only request once a week (Prevent browsers from blocking this site)
+		localStorage.setItem("notifsLastPrompted", Date.now().toString())
+
+		Notification.requestPermission()
+		.then(async function(permissionResult) {
+			if (permissionResult === 'granted') {
+				//Notifications are enabled
+				//Create subscription
+				const subscribeOptions = {
+					userVisibleOnly: true,
+					applicationServerKey: urlBase64ToUint8Array(
+						'BGyra8TIIln-swj30Hi4ZulNFcTe_EcmhqhIs0W1gMQv6ufiEorqnE-KvcgIO6kIfia6Jq0XYdHGv10jUdhiEko'
+					)
+				};
+
+				let pushSubscription = await registration.pushManager.subscribe(subscribeOptions)
+				if(!pushSubscription) throw new Error('Failed to subscribe')
+
+				fetch('/api/notifications/subscribe', {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify(pushSubscription)
+				})
+				.then(res => res.json())
+				.then(res => {
+					if(!res.success) {
+						if(res.reason) alert("Error: " + res.reason)
+						else alert("An unexpected error occured...")
+					}
+				})
+				.catch(()=>alert("Failed to contact the server or an unexpected response was received..."))
+			}
+			else {
+				throw new Error('We weren\'t granted permission.');
+			}
+		})
+	}
+	
+	//Register the service worker for notification display
+	if ('serviceWorker' in navigator) { 
+		//Service worker is supported on this browser
+		
+		//Register the service worker
+		navigator.serviceWorker.register('/js/service-worker.js?cb=2')
+		.then(function(_registration) {
+			console.log('Service worker successfully registered.');
+			
+			registration = _registration
+		})
+		.catch(function(err) {
+			console.warn('Unable to register service worker.', err);
+		});
+	}
+</script>
+                </main>
+            </div>
+            
+		</div>
+		
+		<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+		<script>
+            $('#order').on('change', function(e){
+                var url = window.location.href
+                if(this.value === "latestactive"){
+                    url = update_query_string('search', "", url)
+                }
+
+                url = update_query_string('order', this.value, url)
+
+                window.location.href = url
+            })
+
+            $('#searchbar').keypress(function(event){
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if(keycode == '13'){
+                    window.location.href = update_query_string('search', $('#searchbar').val())
+                }
+            });
+
+            function ChangePage(pageNumber){
+                window.location.href = update_query_string('page', pageNumber)
+            }
+
+            //Client side render
+            $(document).ready(function(){
+                let order = getUrlParameter('order')
+                if(order) $('#order').val(order)
+
+                let search = getUrlParameter('search')
+                if(search) $('#searchbar').val(search)
+            })
+            
+            var getUrlParameter = function getUrlParameter(sParam) {
+                var sPageURL = window.location.search.substring(1),
+                    sURLVariables = sPageURL.split('&'),
+                    sParameterName,
+                    i;
+
+                for (i = 0; i < sURLVariables.length; i++) {
+                    sParameterName = sURLVariables[i].split('=');
+
+                    if (sParameterName[0] === sParam) {
+                        return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
+                    }
+                }
+            };
+
+            function update_query_string( key, value, uri ) {
+                // Use window URL if no query string is provided
+                uri = uri || window.location.href;
+
+                // Create a dummy element to parse the URI with
+                var a = document.createElement( 'a' ), 
+
+                    // match the key, optional square brackets, an equals sign or end of string, the optional value
+                    reg_ex = new RegExp( key + '((?:\\[[^\\]]*\\])?)(=|$)(.*)' ),
+
+                    // Setup some additional variables
+                    qs,
+                    qs_len,
+                    key_found = false;
+
+                // Use the JS API to parse the URI 
+                a.href = uri;
+
+                // If the URI doesn't have a query string, add it and return
+                if ( ! a.search ) {
+
+                    a.search = '?' + key + '=' + value;
+
+                    return a.href;
+                }
+
+                // Split the query string by ampersands
+                qs = a.search.replace( /^\?/, '' ).split( /&(?:amp;)?/ );
+                qs_len = qs.length; 
+
+                // Loop through each query string part
+                while ( qs_len > 0 ) {
+
+                    qs_len--;
+
+                    // Remove empty elements to prevent double ampersands
+                    if ( ! qs[qs_len] ) { qs.splice(qs_len, 1); continue; }
+
+                    // Check if the current part matches our key
+                    if ( reg_ex.test( qs[qs_len] ) ) {
+
+                        // Replace the current value
+                        qs[qs_len] = qs[qs_len].replace( reg_ex, key + '$1' ) + '=' + value;
+
+                        key_found = true;
+                    }
+                }   
+
+                // If we haven't replaced any occurrences above, add the new parameter and value
+                if ( ! key_found ) { qs.push( key + '=' + value ); }
+
+                // Set the new query string
+                a.search = '?' + qs.join( '&' );
+
+                return a.href;
+                }
+		</script>
+	</body>
+</html>

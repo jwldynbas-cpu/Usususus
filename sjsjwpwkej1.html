@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+		<meta name="keywords" content="wearedevs, home, latest" />
+        <meta name="description" content="Learn more about WeAreDevs" />
+	
+		<title>FAQ | WeAreDevs</title>
+		
+		<link rel="shortcut icon" href="/favicon.ico" />
+<link href="/css/main.css?v=27&v2=13" rel="stylesheet" type="text/css">
+<link href="/css/themes/night.css?v=27&v2=4" rel="stylesheet" type="text/css">
+<link href="/css/navheader.css?v=27&v2=8" rel="stylesheet" type="text/css">
+<link href="/css/roles.css?v=27&v2=3" rel="stylesheet" type="text/css">
+<link rel="manifest" href="/manifest.json?v2=2" />
+
+<script type="text/javascript" src="/js/timestamp.js?v=27&v2=4"></script>
+<script type="text/javascript" src="/js/utils.js?v=27&v2=3"></script>
+<script type="text/javascript" src="/js/oembed.js?v=27&v2=28"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-46VWDGRLXJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-46VWDGRLXJ');
+</script>
+		<link href="/css/faq.css?v=1" rel="stylesheet" type="text/css">
+	</head>
+	<body class="container">
+		<header id="navigationbar" class="border1-bottom">
+    <span class="menu-toggle "></span>
+    <ul class="navItems">
+        <li class='navItem'><a id="foologo" href="/exploits" title="WeAreDevs">WeAreDevs</a></li>
+        <li class='navItem'><a href="/exploits" title="Featured releases page">Exploits</a></li>
+        <li class='navItem navHeader_dropmenu'>
+            <a href="/scripts" title="Featured scripts page">Scripts</a>
+            <div class="menu round border1">
+                <a href='/scripts'>Search</a>
+                <a href='/scripts/upload'>Upload</a>
+                <a href="/forum/t/37448">API</a>
+            </div>
+        </li>
+        <li class='navItem'><a title="Speak with the community" href="/forum">Forum</a></li>
+        <li class='navItem'><a href="/obfuscator" title="Protect your LuaU scripts">Lua Obfuscator</a></li>
+        
+        <li class='navItem'><a title="Visual demonstration of our exploits" href="https://www.youtube.com/@WeAreDevsExploits" class="icon youtube"></a></li>
+        <li class='navItem'><a title="Alternative contact with the community" href="https://wearedevs.net/discord" class="icon discord"></a></li>
+        
+        <li class='navItem' style="margin-left: auto;"><a href="/login">Login</a></li>
+        
+    </ul>
+	
+	<script>
+        //Used to send logout request to API
+		function logout(){
+            if(!confirm("You are about to logout")) return
+
+            fetch('/api/account/logout', {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+            })
+            .then(res => res.json())
+            .then(res => {
+                if(res.success) window.location.reload()
+                else {
+                    if(res.reason) alert("Error: " + res.reason)
+                    else alert("An unexpected error occured...")
+                }
+            })
+            .catch(()=>alert("Failed to contact the server or an unexpected response was received..."))
+        }
+
+        async function DeleteNotifications(options){
+            //Prepare data
+            let documentID
+            let notificationElement
+            if(typeof options === "object") {
+                if(options.chatroom) {
+                    notificationElement = document.querySelector(`a[data-chatroom="${options.chatroom}"]`).parentElement.parentElement
+                    documentID = notificationElement.getAttribute('data-id')
+                }
+            }
+            else {
+                //Plainly received the notification document id
+                documentID = options
+                notificationElement = document.querySelector(`.notification[data-id="${documentID}"]`)
+            }
+            
+            //Requests API to delete notification from server database
+            await fetch('/api/notifications', {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: documentID
+                })
+            })
+            .then(res => res.json())
+
+            // UI management
+            //Only deleted one notification
+            if(documentID) {
+                let notificationsContainer = document.querySelector('.notifications')
+                var numNotifs = notificationsContainer.childElementCount
+                document.querySelector(".notifcount").innerHTML = numNotifs - 1
+                if(numNotifs <= 1){
+                    notificationsContainer.innerHTML = "No notifications"
+                    document.querySelector(".notifcount").remove()
+                    document.querySelector(".deleteallnotifs").remove()
+                    document.querySelector(".menu-toggle-notif").classList.remove("menu-toggle-notif")
+                }
+                notificationElement.remove()
+            }
+            //The server will default to delete everything because there is no specified id
+            else {
+                document.getElementsByClassName("notifications")[0].innerHTML = "<p>No notifications...</p>"
+                document.getElementsByClassName("notifcount")[0].style.display = "none"
+                document.getElementsByClassName("menu-toggle-notif")[0].classList.remove("menu-toggle-notif")
+                document.querySelector('.deleteallnotifs').style.display = 'none'
+            }
+        }
+        
+        // Listen to all clicks on the document
+        document.addEventListener('click', function (event) {
+            if (event.target.classList.contains('message-notif')){
+                var parent = event.target.parentElement.parentElement
+                var id = parent.getAttribute("data-id")
+
+                DeleteNotifications(id)
+            }
+            //Navigation options display toggle (Mobile view)
+            else if(event.target.classList.contains('menu-toggle')){
+                if(document.getElementsByClassName("navItems")[0].style.display !== "flex"){
+                    document.getElementsByClassName("navItems")[0].style.display = "flex"
+                    document.getElementsByClassName("menu-toggle-notif")[0].classList.remove("menu-toggle-notif")
+                }
+                else {
+                    document.getElementsByClassName("navItems")[0].style.display = "none"
+                    if(document.getElementsByClassName("notification").length > 0) 
+                        document.getElementsByClassName("menu-toggle")[0].classList.add("menu-toggle-notif")
+                }
+            }
+            //Drop-menu toggle
+            else if(event.target.classList.contains('dropmenu-title')){
+                if(event.target.parentElement.getElementsByClassName("menu")[0].style.display !== "block"){
+                    event.target.parentElement.getElementsByClassName("menu")[0].style.display = "block"
+                }
+                else event.target.parentElement.getElementsByClassName("menu")[0].style.display = "none"
+
+                event.target.parentElement.onmouseleave = () => event.target.parentElement.getElementsByClassName("menu")[0].style.display = "none"
+            } 
+        })
+    </script>
+</header>
+		<main>
+			<h2 style="text-align: center;">Frequently Asked Questions</h2>
+			<div id="faq" class="gapchildren">
+				<div class="card border2 border1 round gapchildren">
+					<p class="question">What Is A Roblox Exploit?</p>
+					<p>Exploits found on WeAreDevs are typically used to manipulate a game in your favor. They come in various forms, such as DLL files, command lines, plain Lua scripts, or an on-screen GUI.</p>
+				</div>
+				<div class="card border2 border1 round gapchildren">
+					<p class="question">Is WeAreDevs Safe?</p>
+					<p>WeAreDevs is NOT a malicious website. Our exploits are misunderstood by antiviruses due to their nature of software manipulation. The websites and people who say otherwise are misinformed and wrong. Read more <a href="https://wearedevs.net/forum/t/572">here</a>.</p>
+				</div>
+				<div class="card border2 border1 round gapchildren">
+					<p class="question">Can I Get Banned For Using A Roblox Exploit?</p>
+					<p>Yes, you can get banned. We always advise using throwaway accounts. However, we do take measures to prevent automatic detection. Still, it is risky to rely on anti-detection. You should always be discreet in your cheating, otherwise you risk other players reporting you.</p>
+				</div>
+				<div class="card border2 border1 round gapchildren">
+					<p class="question">Where Can I Get Help?</p>
+					<p>There is no dedicated support, however, there is a community with people who may be willing to help. Check out the forum <a href="https://wearedevs.net/forum">here</a>.</p>
+				</div>
+				<div id="submission" class="card border2 border1 round gapchildren">
+					<p class="question">How Do I Submit An Exploit Or Script?</p>
+					<p>Popular exploits may submit using <a href="https://wearedevs.net/forum/t/9765">these instructions</a>. Scripts should be posted <a href="https://wearedevs.net/scripts/upload">here</a>.</p>
+				</div>
+			</div>
+		</main>
+		<footer>
+	<ul class="footerlinks">
+		<li><a href="/terms-of-service" title="Terms of Service">Terms of Use</a></li>
+		<li><a href="/privacy" title="Privacy Policy">Privacy</a></li>
+		<li><a href="/guidelines">Guidelines</a></li>
+		<li class="footer-notifs"><span class="pointer" onclick="subNotifications()">Notifications</span></li>
+		<li><a href="/faq">FAQ</a></li>
+		<li><a href="/forum/Complaints">Help</a></li>
+		<li><a href="/home#submission">Exploit Submission</a></li>
+	</ul>
+	<br/>
+	<br/>
+	<p>© <script>document.write(new Date().getFullYear())</script> WeAreDevs</p>
+</footer>
+
+<!-- Push notifications setup -->
+<script>
+	var registration = null
+
+	const canPrompt = () => Notification.permission === "default" && (!localStorage.getItem("notifsLastPrompted") || (Date.now() - +localStorage.getItem("notifsLastPrompted")) / 864e5 > 7)
+
+	//Notifications are blocked
+	if (!canPrompt()) document.querySelector(".footer-notifs").remove()
+	
+	function urlBase64ToUint8Array(base64String) {
+		const padding = '='.repeat((4 - base64String.length % 4) % 4);
+		const base64 = (base64String + padding)
+			.replace(/\-/g, '+')
+			.replace(/_/g, '/')
+		;
+		const rawData = window.atob(base64);
+		return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+	}
+	
+	function subNotifications() {
+		//Check if push manager is supported on this browser
+		if (!(registration && ('PushManager' in window))) return
+
+		if (!canPrompt()) return
+
+		//Only request once a week (Prevent browsers from blocking this site)
+		localStorage.setItem("notifsLastPrompted", Date.now().toString())
+
+		Notification.requestPermission()
+		.then(async function(permissionResult) {
+			if (permissionResult === 'granted') {
+				//Notifications are enabled
+				//Create subscription
+				const subscribeOptions = {
+					userVisibleOnly: true,
+					applicationServerKey: urlBase64ToUint8Array(
+						'BGyra8TIIln-swj30Hi4ZulNFcTe_EcmhqhIs0W1gMQv6ufiEorqnE-KvcgIO6kIfia6Jq0XYdHGv10jUdhiEko'
+					)
+				};
+
+				let pushSubscription = await registration.pushManager.subscribe(subscribeOptions)
+				if(!pushSubscription) throw new Error('Failed to subscribe')
+
+				fetch('/api/notifications/subscribe', {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify(pushSubscription)
+				})
+				.then(res => res.json())
+				.then(res => {
+					if(!res.success) {
+						if(res.reason) alert("Error: " + res.reason)
+						else alert("An unexpected error occured...")
+					}
+				})
+				.catch(()=>alert("Failed to contact the server or an unexpected response was received..."))
+			}
+			else {
+				throw new Error('We weren\'t granted permission.');
+			}
+		})
+	}
+	
+	//Register the service worker for notification display
+	if ('serviceWorker' in navigator) { 
+		//Service worker is supported on this browser
+		
+		//Register the service worker
+		navigator.serviceWorker.register('/js/service-worker.js?cb=2')
+		.then(function(_registration) {
+			console.log('Service worker successfully registered.');
+			
+			registration = _registration
+		})
+		.catch(function(err) {
+			console.warn('Unable to register service worker.', err);
+		});
+	}
+</script>
+	</body>
+</html>

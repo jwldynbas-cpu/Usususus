@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>Roblox Exploits, Hacks, Cheats, and Executors - WeAreDevs</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="description" content="Best website for Roblox exploits, a developers community, and more from WeAreDevs." />
+		<meta name="keywords" content="exploit, exploits, hack, hacks, cheats, developers, social, media, best, library, source, wearedevs, catalogue" />
+		<!-- Open Graph Metadata -->
+		<meta property="og:image" content="https://wearedevs.net/images/logo.png">
+		<meta property="og:image:width" content="150">
+		<meta property="og:image:height" content="150">
+		<meta property="og:title" content="Roblox Exploits, Hacks, Cheats, and Executors - WeAreDevs">
+		<meta property="og:description" content="Best website for Roblox exploits, a developers community, and more from WeAreDevs.">
+		<meta property="og:url" content="https://wearedevs.net/exploits">
+		<meta property="og:type" content="website">
+		
+		<link rel="shortcut icon" href="/favicon.ico" />
+<link href="/css/main.css?v=27&v2=13" rel="stylesheet" type="text/css">
+<link href="/css/themes/night.css?v=27&v2=4" rel="stylesheet" type="text/css">
+<link href="/css/navheader.css?v=27&v2=8" rel="stylesheet" type="text/css">
+<link href="/css/roles.css?v=27&v2=3" rel="stylesheet" type="text/css">
+<link rel="manifest" href="/manifest.json?v2=2" />
+
+<script type="text/javascript" src="/js/timestamp.js?v=27&v2=4"></script>
+<script type="text/javascript" src="/js/utils.js?v=27&v2=3"></script>
+<script type="text/javascript" src="/js/oembed.js?v=27&v2=28"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-46VWDGRLXJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-46VWDGRLXJ');
+</script>
+		<link href="/css/exploits.css?v=27&v2=20" rel="stylesheet" type="text/css">
+
+		<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9142841210062390"crossorigin="anonymous"></script>
+	</head>
+	<body class="container gapchildren">
+		<header id="navigationbar" class="border1-bottom">
+    <span class="menu-toggle "></span>
+    <ul class="navItems">
+        <li class='navItem'><a id="foologo" href="/exploits" title="WeAreDevs">WeAreDevs</a></li>
+        <li class='navItem'><a href="/exploits" title="Featured releases page">Exploits</a></li>
+        <li class='navItem navHeader_dropmenu'>
+            <a href="/scripts" title="Featured scripts page">Scripts</a>
+            <div class="menu round border1">
+                <a href='/scripts'>Search</a>
+                <a href='/scripts/upload'>Upload</a>
+                <a href="/forum/t/37448">API</a>
+            </div>
+        </li>
+        <li class='navItem'><a title="Speak with the community" href="/forum">Forum</a></li>
+        <li class='navItem'><a href="/obfuscator" title="Protect your LuaU scripts">Lua Obfuscator</a></li>
+        
+        <li class='navItem'><a title="Visual demonstration of our exploits" href="https://www.youtube.com/@WeAreDevsExploits" class="icon youtube"></a></li>
+        <li class='navItem'><a title="Alternative contact with the community" href="https://wearedevs.net/discord" class="icon discord"></a></li>
+        
+        <li class='navItem' style="margin-left: auto;"><a href="/login">Login</a></li>
+        
+    </ul>
+	
+	<script>
+        //Used to send logout request to API
+		function logout(){
+            if(!confirm("You are about to logout")) return
+
+            fetch('/api/account/logout', {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+            })
+            .then(res => res.json())
+            .then(res => {
+                if(res.success) window.location.reload()
+                else {
+                    if(res.reason) alert("Error: " + res.reason)
+                    else alert("An unexpected error occured...")
+                }
+            })
+            .catch(()=>alert("Failed to contact the server or an unexpected response was received..."))
+        }
+
+        async function DeleteNotifications(options){
+            //Prepare data
+            let documentID
+            let notificationElement
+            if(typeof options === "object") {
+                if(options.chatroom) {
+                    notificationElement = document.querySelector(`a[data-chatroom="${options.chatroom}"]`).parentElement.parentElement
+                    documentID = notificationElement.getAttribute('data-id')
+                }
+            }
+            else {
+                //Plainly received the notification document id
+                documentID = options
+                notificationElement = document.querySelector(`.notification[data-id="${documentID}"]`)
+            }
+            
+            //Requests API to delete notification from server database
+            await fetch('/api/notifications', {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: documentID
+                })
+            })
+            .then(res => res.json())
+
+            // UI management
+            //Only deleted one notification
+            if(documentID) {
+                let notificationsContainer = document.querySelector('.notifications')
+                var numNotifs = notificationsContainer.childElementCount
+                document.querySelector(".notifcount").innerHTML = numNotifs - 1
+                if(numNotifs <= 1){
+                    notificationsContainer.innerHTML = "No notifications"
+                    document.querySelector(".notifcount").remove()
+                    document.querySelector(".deleteallnotifs").remove()
+                    document.querySelector(".menu-toggle-notif").classList.remove("menu-toggle-notif")
+                }
+                notificationElement.remove()
+            }
+            //The server will default to delete everything because there is no specified id
+            else {
+                document.getElementsByClassName("notifications")[0].innerHTML = "<p>No notifications...</p>"
+                document.getElementsByClassName("notifcount")[0].style.display = "none"
+                document.getElementsByClassName("menu-toggle-notif")[0].classList.remove("menu-toggle-notif")
+                document.querySelector('.deleteallnotifs').style.display = 'none'
+            }
+        }
+        
+        // Listen to all clicks on the document
+        document.addEventListener('click', function (event) {
+            if (event.target.classList.contains('message-notif')){
+                var parent = event.target.parentElement.parentElement
+                var id = parent.getAttribute("data-id")
+
+                DeleteNotifications(id)
+            }
+            //Navigation options display toggle (Mobile view)
+            else if(event.target.classList.contains('menu-toggle')){
+                if(document.getElementsByClassName("navItems")[0].style.display !== "flex"){
+                    document.getElementsByClassName("navItems")[0].style.display = "flex"
+                    document.getElementsByClassName("menu-toggle-notif")[0].classList.remove("menu-toggle-notif")
+                }
+                else {
+                    document.getElementsByClassName("navItems")[0].style.display = "none"
+                    if(document.getElementsByClassName("notification").length > 0) 
+                        document.getElementsByClassName("menu-toggle")[0].classList.add("menu-toggle-notif")
+                }
+            }
+            //Drop-menu toggle
+            else if(event.target.classList.contains('dropmenu-title')){
+                if(event.target.parentElement.getElementsByClassName("menu")[0].style.display !== "block"){
+                    event.target.parentElement.getElementsByClassName("menu")[0].style.display = "block"
+                }
+                else event.target.parentElement.getElementsByClassName("menu")[0].style.display = "none"
+
+                event.target.parentElement.onmouseleave = () => event.target.parentElement.getElementsByClassName("menu")[0].style.display = "none"
+            } 
+        })
+    </script>
+</header>
+		
+		<main>
+			<div>
+				
+				<div class="boxad" style="display:flex; flex-direction:column;padding-left:0;">
+					
+<ins class="adsbygoogle"
+style="display:inline-block;width:300px;height:250px"
+data-ad-client="ca-pub-9142841210062390"
+data-ad-slot="3739798263"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+					
+<ins class="adsbygoogle"
+style="display:inline-block;width:300px;height:250px"
+data-ad-client="ca-pub-9142841210062390"
+data-ad-slot="3739798263"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+					
+<ins class="adsbygoogle"
+style="display:inline-block;width:300px;height:250px"
+data-ad-client="ca-pub-9142841210062390"
+data-ad-slot="3739798263"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+					
+<ins class="adsbygoogle"
+style="display:inline-block;width:300px;height:250px"
+data-ad-client="ca-pub-9142841210062390"
+data-ad-slot="3739798263"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+					
+<ins class="adsbygoogle"
+style="display:inline-block;width:300px;height:250px"
+data-ad-client="ca-pub-9142841210062390"
+data-ad-slot="3739798263"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+				</div>
+				
+				<div class="releases-header padding">
+					<h1>All Exploits</h1>
+					<p>Download Roblox exploits and cheats for free</p>
+				</div>
+				<div class="padding releases">
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/JJSploit" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/JJSploit.webp" alt="JJSploit logo">
+    </div>
+    <p class="title">JJSploit</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>69.6m+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Undetected Lua executor, click teleport, ESP, speed, fly, infinite jump, aimbot, and more. A powerful all in one package.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Solara" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="https://obj.wearedevs.net/images/software/solara/solara-011026.webp" alt="Solara logo">
+    </div>
+    <p class="title">Solara</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>17.6m+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Free and keyless executor - The first &amp; best external executor after Hyperion.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Multiple Games" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/multiple rbx games.webp" alt="Multiple Games logo">
+    </div>
+    <p class="title">Multiple Games</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>22.4m+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Usually, you are limited to having only one game open. With this, you can open as many games as you want.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Ronix" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="https://obj.wearedevs.net/images/software/ronix/ronix-020426.webp" alt="Ronix logo">
+    </div>
+    <p class="title">Ronix</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>1.9m+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">100% UNC, Free Powerful script executor for Windows, Android, IOS, macOS &amp; Linux. Fast, stable, advanced bypass.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Delta" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/delta-120425.webp" alt="Delta logo">
+    </div>
+    <p class="title">Delta</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            
+            
+            
+            <span class="android" title="Available on Android phones"></span>
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>1.9m+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">ALL SCRIPTS WORK! Free and Easy to use with 1 AD ONLY! Everyones Favorite Choice On Mobile!</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Ronin" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="https://obj.wearedevs.net/images/software/ronin/ronin-061626.webp" alt="Ronin logo">
+    </div>
+    <p class="title">Ronin</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            
+            <span class="macos" title="Available on macOS"></span>
+            
+            
+            <span class="linux" title="Available on Linux"></span>
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>11.4k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">An external cheat offering an undetected ESP and aimbot</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Drift" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/drift.webp" alt="Drift logo">
+    </div>
+    <p class="title">Drift</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>517.6k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Undetected External and Executor Always work</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Pluto" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="https://obj.wearedevs.net/images/software/pluto/pluto.webp" alt="Pluto logo">
+    </div>
+    <p class="title">Pluto</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>154.8k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Undetected KEYLESS Executor WITH 100% sUNC! Free Undetected External.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Autoclicker" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/autoclicker.jpeg" alt="Autoclicker logo">
+    </div>
+    <p class="title">Autoclicker</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>178.6k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Useful for click farming at rates faster than any human. Can simulate realistic behavior.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Anti-AFK" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/antiafk.webp" alt="Anti-AFK logo">
+    </div>
+    <p class="title">Anti-AFK</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>16.6k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Emulates human-like mouse movement or key presses to prevent being flagged for inactivity in game or work.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Lagswitch" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/lagswitch-0812.webp" alt="Lagswitch logo">
+    </div>
+    <p class="title">Lagswitch</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>696.9k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Freeze time to appear as if you are teleporting in game. Universal for all PC games!</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Exploit API" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/wrdapi.webp" alt="Exploit API logo">
+    </div>
+    <p class="title">Exploit API</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>1.3m+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Keyless. A simple solution for novices and pros to develop powerful executors. Trusted by many popular exploits.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Xeno" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/xeno-112025.webp" alt="Xeno logo">
+    </div>
+    <p class="title">Xeno</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>831.5k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">An original Lua executor that brought back the scene in full bloom.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Krnl" 
+    
+>
+    <div class="round thumbnail">
+        
+            <p class="patchnote textCenter" title="This exploit will no longer be maintained or come back.">DISCONTINUED</p>
+        
+        <img src="/images/thumbnails/krnl.jpeg" alt="Krnl logo">
+    </div>
+    <p class="title">Krnl</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>37.4m+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">UNDETECTED, 100 sUNC, 24 hour keys, getconnections, saveinstance, and gethiddenproperty. Runs any script!</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/CheatHub" 
+    
+>
+    <div class="round thumbnail">
+        
+            <p class="patchnote textCenter" title="This exploit will no longer be maintained or come back.">DISCONTINUED</p>
+        
+        <img src="https://obj.wearedevs.net/images/software/general/cheathub-012826.webp" alt="CheatHub logo">
+    </div>
+    <p class="title">CheatHub</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>249.8k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">ESP, aimbot, and walkspeed changer. Fully external and undetected!</p>
+</a>
+					
+				</div>
+			</div>
+			<div>
+				<div class="releases-header padding">
+					<h1>Others</h1>
+					<p>Tools to support cheats</p>
+				</div>
+				<div class="releases padding">
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/DLL Injector" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/DLL%20Injector.png" alt="DLL Injector logo">
+    </div>
+    <p class="title">DLL Injector</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>1.4m+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Feature packed injector used to map DLL based cheats into games for both 64bit and 32bit.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/VCPP" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="https://obj.wearedevs.net/images/software/general/cpp-logo.webp" alt="VC++ logo">
+    </div>
+    <p class="title">VC++</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+        </div>
+    </div>
+    <p class="description">Visual C++ Redistributable installs runtime libraries as required by many exploits.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Proton VPN" 
+    rel="nofollow sponsored"
+>
+    <div class="round thumbnail">
+        
+        <img src="https://cdn.wearedevs.net/images/thumbnails/proton.webp" alt="Proton VPN logo">
+    </div>
+    <p class="title">Proton VPN</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            
+            
+            
+            
+            
+        </div>
+    </div>
+    <p class="description">Bypasses network restrictions so you can access blocked or rejected content.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Defender Control" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/general-tool.jpeg" alt="Defender Control logo">
+    </div>
+    <p class="title">Defender Control</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>231.5k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Open source Windows Defender disabler.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/7-Zip" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="https://obj.wearedevs.net/images/software/general/7zip-011226.webp" alt="7-Zip logo">
+    </div>
+    <p class="title">7-Zip</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>1.2k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Our favorite file (de)compressor which supports nearly every file format.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Extreme Injector" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/dllinjector.png" alt="Extreme Injector logo">
+    </div>
+    <p class="title">Extreme Injector</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>1.2m+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Typically used to inject dll based exploits into programs.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Shutdown Timer" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/autoshutdown.png" alt="Shutdown Timer logo">
+    </div>
+    <p class="title">Shutdown Timer</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>87.7k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Shuts down your computer after a set amount of time. Useful for downloading large games while you sleep.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/NOPDE Engine" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/cheatengine.png" alt="NOPDE Engine logo">
+    </div>
+    <p class="title">NOPDE Engine</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>462.4k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">This is a version of Cheat Engine that bypasses anti-cheat checks when properly configured.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Notepad" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/notepad++.webp" alt="Notepad logo">
+    </div>
+    <p class="title">Notepad</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>48k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">WeAreDevs&#39; favorite general purpose text editor featuring code highlighting and memory persistence.</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/Memory Edit Class" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/cs.jpeg" alt="Memory Edit Class logo">
+    </div>
+    <p class="title">Memory Edit Class</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>62.7k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">Used for basic external memory editing in C#</p>
+</a>
+					
+					<a 
+    class="round border1 downloadOption" 
+    href="/d/WinRar" 
+    
+>
+    <div class="round thumbnail">
+        
+        <img src="/images/thumbnails/winrar.png" alt="WinRar logo">
+    </div>
+    <p class="title">WinRar</p>
+    <div class="download_metadata verticalCenter">
+        <div class="verticalCenter">
+            
+            <span class="windows" title="Available on Windows PC"></span>
+            
+            
+            
+            
+            
+            
+            <p class="verticalCenter">
+                <span class="icon-download"></span>
+                <span>322.4k+</span>
+            </p>
+            
+        </div>
+    </div>
+    <p class="description">This is used to open archived files such as .rar and .zip files.</p>
+</a>
+					
+				</div>
+			</div>
+		</main>
+		<footer>
+	<ul class="footerlinks">
+		<li><a href="/terms-of-service" title="Terms of Service">Terms of Use</a></li>
+		<li><a href="/privacy" title="Privacy Policy">Privacy</a></li>
+		<li><a href="/guidelines">Guidelines</a></li>
+		<li class="footer-notifs"><span class="pointer" onclick="subNotifications()">Notifications</span></li>
+		<li><a href="/faq">FAQ</a></li>
+		<li><a href="/forum/Complaints">Help</a></li>
+		<li><a href="/home#submission">Exploit Submission</a></li>
+	</ul>
+	<br/>
+	<br/>
+	<p>© <script>document.write(new Date().getFullYear())</script> WeAreDevs</p>
+</footer>
+
+<!-- Push notifications setup -->
+<script>
+	var registration = null
+
+	const canPrompt = () => Notification.permission === "default" && (!localStorage.getItem("notifsLastPrompted") || (Date.now() - +localStorage.getItem("notifsLastPrompted")) / 864e5 > 7)
+
+	//Notifications are blocked
+	if (!canPrompt()) document.querySelector(".footer-notifs").remove()
+	
+	function urlBase64ToUint8Array(base64String) {
+		const padding = '='.repeat((4 - base64String.length % 4) % 4);
+		const base64 = (base64String + padding)
+			.replace(/\-/g, '+')
+			.replace(/_/g, '/')
+		;
+		const rawData = window.atob(base64);
+		return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+	}
+	
+	function subNotifications() {
+		//Check if push manager is supported on this browser
+		if (!(registration && ('PushManager' in window))) return
+
+		if (!canPrompt()) return
+
+		//Only request once a week (Prevent browsers from blocking this site)
+		localStorage.setItem("notifsLastPrompted", Date.now().toString())
+
+		Notification.requestPermission()
+		.then(async function(permissionResult) {
+			if (permissionResult === 'granted') {
+				//Notifications are enabled
+				//Create subscription
+				const subscribeOptions = {
+					userVisibleOnly: true,
+					applicationServerKey: urlBase64ToUint8Array(
+						'BGyra8TIIln-swj30Hi4ZulNFcTe_EcmhqhIs0W1gMQv6ufiEorqnE-KvcgIO6kIfia6Jq0XYdHGv10jUdhiEko'
+					)
+				};
+
+				let pushSubscription = await registration.pushManager.subscribe(subscribeOptions)
+				if(!pushSubscription) throw new Error('Failed to subscribe')
+
+				fetch('/api/notifications/subscribe', {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify(pushSubscription)
+				})
+				.then(res => res.json())
+				.then(res => {
+					if(!res.success) {
+						if(res.reason) alert("Error: " + res.reason)
+						else alert("An unexpected error occured...")
+					}
+				})
+				.catch(()=>alert("Failed to contact the server or an unexpected response was received..."))
+			}
+			else {
+				throw new Error('We weren\'t granted permission.');
+			}
+		})
+	}
+	
+	//Register the service worker for notification display
+	if ('serviceWorker' in navigator) { 
+		//Service worker is supported on this browser
+		
+		//Register the service worker
+		navigator.serviceWorker.register('/js/service-worker.js?cb=2')
+		.then(function(_registration) {
+			console.log('Service worker successfully registered.');
+			
+			registration = _registration
+		})
+		.catch(function(err) {
+			console.warn('Unable to register service worker.', err);
+		});
+	}
+</script>
+	</body>
+</html>

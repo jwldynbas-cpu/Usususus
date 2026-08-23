@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>Scripts API Documentation - WeAreDevs</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+		<meta name="keywords" content="WeAreDevs, forum thread, forum, social, media" />
+        <meta name="description" content="Endpoint GET https://wearedevs.net/api/scripts/search Returns a list of verified Lua scripts, up to 25(Pagination available). You can filter result..." />
+        <!-- Open Graph Metadata -->
+		<meta property="og:image" content="https://wearedevs.net/images/logo.png">
+		<meta property="og:image:width" content="150">
+		<meta property="og:image:height" content="150">
+		<meta property="og:title" content="Scripts API Documentation">
+		<meta property="og:description" content="Endpoint GET https://wearedevs.net/api/scripts/search Returns a list of verified Lua scripts, up to 25(Pagination available). You can filter result...">
+		<meta property="og:url" content="https://wearedevs.net/forum/t/37448">
+		<meta property="og:type" content="article">
+        <!-- Due to og:url, wrong author is not an issue for subpages -->
+		<meta property="article:author" content="WRD">
+		<meta property="article:section" content="Forum > Scripts">
+		<meta property="article:published_time" content="Fri Jul 25 2025 11:41:08 GMT+0000 (Coordinated Universal Time)">
+	
+		
+		<link rel="shortcut icon" href="/favicon.ico" />
+<link href="/css/main.css?v=27&v2=13" rel="stylesheet" type="text/css">
+<link href="/css/themes/night.css?v=27&v2=4" rel="stylesheet" type="text/css">
+<link href="/css/navheader.css?v=27&v2=8" rel="stylesheet" type="text/css">
+<link href="/css/roles.css?v=27&v2=3" rel="stylesheet" type="text/css">
+<link rel="manifest" href="/manifest.json?v2=2" />
+
+<script type="text/javascript" src="/js/timestamp.js?v=27&v2=4"></script>
+<script type="text/javascript" src="/js/utils.js?v=27&v2=3"></script>
+<script type="text/javascript" src="/js/oembed.js?v=27&v2=28"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-46VWDGRLXJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-46VWDGRLXJ');
+</script>
+		<link href="/css/forum/thread.css?v=27&v2=8" rel="stylesheet" type="text/css">
+		<link href="/css/prism.css" rel="stylesheet" type="text/css">
+        <link href="/css/tinymce-container.css" rel="stylesheet" type="text/css">
+        <link rel="canonical" href="https://wearedevs.net/forum/t/37448" />
+        
+        
+        <script>
+            //So attempted usage of captcha doesn't error
+            var grecaptcha = {
+                getResponse: () => {},
+                reset: () => {},
+                execute: () => {},
+                render: () => {},
+            }
+        </script>
+        
+        <script src="/tinymce/tinymce.min.js"></script>
+	</head>
+	<body class="container">
+        
+		<header id="navigationbar" class="border1-bottom">
+    <span class="menu-toggle "></span>
+    <ul class="navItems">
+        <li class='navItem'><a id="foologo" href="/exploits" title="WeAreDevs">WeAreDevs</a></li>
+        <li class='navItem'><a href="/exploits" title="Featured releases page">Exploits</a></li>
+        <li class='navItem navHeader_dropmenu'>
+            <a href="/scripts" title="Featured scripts page">Scripts</a>
+            <div class="menu round border1">
+                <a href='/scripts'>Search</a>
+                <a href='/scripts/upload'>Upload</a>
+                <a href="/forum/t/37448">API</a>
+            </div>
+        </li>
+        <li class='navItem'><a title="Speak with the community" href="/forum">Forum</a></li>
+        <li class='navItem'><a href="/obfuscator" title="Protect your LuaU scripts">Lua Obfuscator</a></li>
+        
+        <li class='navItem'><a title="Visual demonstration of our exploits" href="https://www.youtube.com/@WeAreDevsExploits" class="icon youtube"></a></li>
+        <li class='navItem'><a title="Alternative contact with the community" href="https://wearedevs.net/discord" class="icon discord"></a></li>
+        
+        <li class='navItem' style="margin-left: auto;"><a href="/login">Login</a></li>
+        
+    </ul>
+	
+	<script>
+        //Used to send logout request to API
+		function logout(){
+            if(!confirm("You are about to logout")) return
+
+            fetch('/api/account/logout', {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+            })
+            .then(res => res.json())
+            .then(res => {
+                if(res.success) window.location.reload()
+                else {
+                    if(res.reason) alert("Error: " + res.reason)
+                    else alert("An unexpected error occured...")
+                }
+            })
+            .catch(()=>alert("Failed to contact the server or an unexpected response was received..."))
+        }
+
+        async function DeleteNotifications(options){
+            //Prepare data
+            let documentID
+            let notificationElement
+            if(typeof options === "object") {
+                if(options.chatroom) {
+                    notificationElement = document.querySelector(`a[data-chatroom="${options.chatroom}"]`).parentElement.parentElement
+                    documentID = notificationElement.getAttribute('data-id')
+                }
+            }
+            else {
+                //Plainly received the notification document id
+                documentID = options
+                notificationElement = document.querySelector(`.notification[data-id="${documentID}"]`)
+            }
+            
+            //Requests API to delete notification from server database
+            await fetch('/api/notifications', {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: documentID
+                })
+            })
+            .then(res => res.json())
+
+            // UI management
+            //Only deleted one notification
+            if(documentID) {
+                let notificationsContainer = document.querySelector('.notifications')
+                var numNotifs = notificationsContainer.childElementCount
+                document.querySelector(".notifcount").innerHTML = numNotifs - 1
+                if(numNotifs <= 1){
+                    notificationsContainer.innerHTML = "No notifications"
+                    document.querySelector(".notifcount").remove()
+                    document.querySelector(".deleteallnotifs").remove()
+                    document.querySelector(".menu-toggle-notif").classList.remove("menu-toggle-notif")
+                }
+                notificationElement.remove()
+            }
+            //The server will default to delete everything because there is no specified id
+            else {
+                document.getElementsByClassName("notifications")[0].innerHTML = "<p>No notifications...</p>"
+                document.getElementsByClassName("notifcount")[0].style.display = "none"
+                document.getElementsByClassName("menu-toggle-notif")[0].classList.remove("menu-toggle-notif")
+                document.querySelector('.deleteallnotifs').style.display = 'none'
+            }
+        }
+        
+        // Listen to all clicks on the document
+        document.addEventListener('click', function (event) {
+            if (event.target.classList.contains('message-notif')){
+                var parent = event.target.parentElement.parentElement
+                var id = parent.getAttribute("data-id")
+
+                DeleteNotifications(id)
+            }
+            //Navigation options display toggle (Mobile view)
+            else if(event.target.classList.contains('menu-toggle')){
+                if(document.getElementsByClassName("navItems")[0].style.display !== "flex"){
+                    document.getElementsByClassName("navItems")[0].style.display = "flex"
+                    document.getElementsByClassName("menu-toggle-notif")[0].classList.remove("menu-toggle-notif")
+                }
+                else {
+                    document.getElementsByClassName("navItems")[0].style.display = "none"
+                    if(document.getElementsByClassName("notification").length > 0) 
+                        document.getElementsByClassName("menu-toggle")[0].classList.add("menu-toggle-notif")
+                }
+            }
+            //Drop-menu toggle
+            else if(event.target.classList.contains('dropmenu-title')){
+                if(event.target.parentElement.getElementsByClassName("menu")[0].style.display !== "block"){
+                    event.target.parentElement.getElementsByClassName("menu")[0].style.display = "block"
+                }
+                else event.target.parentElement.getElementsByClassName("menu")[0].style.display = "none"
+
+                event.target.parentElement.onmouseleave = () => event.target.parentElement.getElementsByClassName("menu")[0].style.display = "none"
+            } 
+        })
+    </script>
+</header>
+        <div class="mainxchat">
+            <div>
+                <main class="screenPadding gapchildren" style="max-width: 1100px; margin: auto">
+                    <div class="round border1 padding">
+                        <p>
+                            <a href="/forum">Forum</a> > 
+                            <a href="/forum/Scripts">Scripts</a> >
+                        </p>
+                        <h1 style="display: flex; justify-content: space-between;">
+                            <span id="topic">Scripts API Documentation</span>
+                            
+                        </h1>
+                    </div>
+                    <div style="text-align: right">
+                        
+    
+                        
+    
+                        
+                        
+                    </div> 
+                    
+                    
+                    
+                    <!--Open new reply group if previous replier is different-->
+                    
+                    <div class="replygroup round border1">
+                        <div class="thread_replierdata">
+                            <a href="/profile?uid=2"><div style="background-image: url('https://obj.wearedevs.net/avatars/2-1754656873765.png')" class="thread_pfp shadow1"></div></a>
+                            <div class="userdesc" style="flex: 1">
+                                <a href="/profile?uid=2"><p class="username admin">
+                                    
+                                    WRD
+                                </p></a>
+                                <p class="usertitle">Owner</p>
+                                <img src="/images/badges/Administrator.png" class="badge" alt="admin"/>
+                            </div>
+                            <div class="userstats">
+                                <p>Posts: 973</p>
+                                <p>Threads: 25</p>
+                                <p>Joined: Dec, 2016</p>
+                                <p>Reputation: <span class="good">106</span></p>
+                            </div>
+                        </div>
+                    
+                    <!--Reply Metadata-->
+                    <div class="replycard" data-trid="239251">
+                        <div class="paddingx" style="position: relative">
+                            <p class="note">
+                                
+                                    <!--OP-->
+                                    Posted 
+                                
+                                <!--When this reply was made-->
+                                <script>document.write(TimeStamp.Beautify('Fri Jul 25 2025 11:41:08 GMT+0000 (Coordinated Universal Time)'))</script>
+                            </p>
+                            
+                        </div>
+    
+                        <!--Reply Content-->
+                        <div class="replyEditor"></div>
+                        <div 
+                        class="thread_replycontent padding "
+                        
+                        ><html><head></head><body><p><span style="font-size:14pt">Endpoint</span></p>
+<p><br>GET https://wearedevs.net/api/scripts/search</p>
+<p>Returns a list of verified Lua scripts, up to 25(Pagination available). You can filter results using search terms and tags.</p>
+<p>&nbsp;</p>
+<hr>
+<p>&nbsp;</p>
+<p><span style="font-size:14pt">Query Parameters</span></p>
+<p>&nbsp;</p>
+<ul>
+<li>s (optional):<br>A search string to filter script names. It performs a case-insensitive partial match.<br>Example: ?s=fly</li>
+</ul>
+<p>&nbsp;</p>
+<ul>
+<li>tags (optional):<br>Comma-separated list of tags. Currently supports featured.<br>Available tags include: featured.<br>Results are sorted oldest to newest. Otherwise, newest to old.<br>Example: ?tags=featured</li>
+</ul>
+<p>&nbsp;</p>
+<ul>
+<li>after (optional):<br>Used for pagination, only scripts after this script _id will be grabbed<br>Example: ?after=611c5e8f37f27bdc436897be</li>
+</ul>
+<p>&nbsp;</p>
+<hr>
+<p>&nbsp;</p>
+<p><span style="font-size:14pt">Response Format</span><br>Returns a JSON object, with properties:</p>
+<p><br>scripts: Array of objects</p>
+<ul>
+<li>_id: Script ID</li>
+<li>name: Script name</li>
+<li>description: Script description</li>
+<li>account.username: Author username</li>
+<li>raw: Direct URL to the Lua file, omitted if X-Internal-Request is set</li>
+</ul>
+<p>more: Boolean value to indicate if more scripts are available after this page</p>
+<p>&nbsp;</p>
+<hr>
+<p>&nbsp;</p>
+<p><span style="font-size:14pt">Code example</span></p>
+<p>&nbsp;</p>
+<p>Javascript</p>
+<pre class="language-javascript"><code>await fetch(`https://wearedevs.net/api/scripts/search`)
+.then(res =&gt; res.json())
+.then(res =&gt; console.log(res.scripts))</code></pre></body></html></div>
+                        <div class="replyEditorControls hidden padding">
+                            <button name="cancel" class="round border1 padding">Cancel</button>
+                            <button name="save" class="round border1 padding">Save Changes</button>
+                        </div>
+    
+                        <!--Comments-->
+                        
+                        <div class="hidden comment-creator padding lessgapchildren note">
+                            <div class="comment-creator-editor"></div>
+                            <div class="grecaptcha" data-sitekey="0x4AAAAAAAEEbMPjV4ctIwuI"></div>
+                            <div class="commentControls verticalCenter gapchildrenx">
+                                <p name="cancel" class="cursorpointer">Cancel</p>
+                                <p name="post" class="cursorpointer">Post</p>
+                            </div>
+                        </div>
+                        <ul class="reply_menu padding verticalCenter gapchildrenx">
+                            <li><p class="btnLikeReply verticalCenter " data-trid="239251">6</p></li>
+                            
+                            
+                            
+                        </ul>
+                    </div>
+    
+                    <!--Close reply group if the next replier is different-->
+                    
+                    
+                    
+                    
+                    <!--Open new reply group if previous replier is different-->
+                    
+                    <!--Reply Metadata-->
+                    <div class="replycard" data-trid="239252">
+                        <div class="paddingx" style="position: relative">
+                            <p class="note">
+                                
+                                    <!--Previous replier, so stack-->
+                                    Added
+                                
+                                <!--When this reply was made-->
+                                <script>document.write(TimeStamp.Beautify('Fri Jul 25 2025 11:47:32 GMT+0000 (Coordinated Universal Time)'))</script>
+                            </p>
+                            
+                        </div>
+    
+                        <!--Reply Content-->
+                        <div class="replyEditor"></div>
+                        <div 
+                        class="thread_replycontent padding limitReplyHeight"
+                        
+                        ><html><head></head><body><p>To-do: Add more tag options, like for filtering hubs or keyless</p></body></html></div>
+                        <div class="replyEditorControls hidden padding">
+                            <button name="cancel" class="round border1 padding">Cancel</button>
+                            <button name="save" class="round border1 padding">Save Changes</button>
+                        </div>
+    
+                        <!--Comments-->
+                        
+                        <div class="hidden comment-creator padding lessgapchildren note">
+                            <div class="comment-creator-editor"></div>
+                            <div class="grecaptcha" data-sitekey="0x4AAAAAAAEEbMPjV4ctIwuI"></div>
+                            <div class="commentControls verticalCenter gapchildrenx">
+                                <p name="cancel" class="cursorpointer">Cancel</p>
+                                <p name="post" class="cursorpointer">Post</p>
+                            </div>
+                        </div>
+                        <ul class="reply_menu padding verticalCenter gapchildrenx">
+                            <li><p class="btnLikeReply verticalCenter " data-trid="239252">4</p></li>
+                            
+                            
+                            
+                        </ul>
+                    </div>
+    
+                    <!--Close reply group if the next replier is different-->
+                    
+                        
+                        <div class="signature padding"><html><head></head><body><p>I'm just a chill guy fr 🤙</p></body></html></div>
+                        
+                    </div>
+                    
+                    
+                    
+                    
+                    <div style="text-align: right">
+                        
+                        
+                        
+                    </div>
+                    <div class="border1 round gapchildren padding">
+                        <h3>Users viewing this thread:</h3>
+                        <div>
+    <p>
+        ( Members: 0, Guests: 1, Total: 1 )
+        
+    </p>
+</div>
+                    </div>
+                    <footer>
+	<ul class="footerlinks">
+		<li><a href="/terms-of-service" title="Terms of Service">Terms of Use</a></li>
+		<li><a href="/privacy" title="Privacy Policy">Privacy</a></li>
+		<li><a href="/guidelines">Guidelines</a></li>
+		<li class="footer-notifs"><span class="pointer" onclick="subNotifications()">Notifications</span></li>
+		<li><a href="/faq">FAQ</a></li>
+		<li><a href="/forum/Complaints">Help</a></li>
+		<li><a href="/home#submission">Exploit Submission</a></li>
+	</ul>
+	<br/>
+	<br/>
+	<p>© <script>document.write(new Date().getFullYear())</script> WeAreDevs</p>
+</footer>
+
+<!-- Push notifications setup -->
+<script>
+	var registration = null
+
+	const canPrompt = () => Notification.permission === "default" && (!localStorage.getItem("notifsLastPrompted") || (Date.now() - +localStorage.getItem("notifsLastPrompted")) / 864e5 > 7)
+
+	//Notifications are blocked
+	if (!canPrompt()) document.querySelector(".footer-notifs").remove()
+	
+	function urlBase64ToUint8Array(base64String) {
+		const padding = '='.repeat((4 - base64String.length % 4) % 4);
+		const base64 = (base64String + padding)
+			.replace(/\-/g, '+')
+			.replace(/_/g, '/')
+		;
+		const rawData = window.atob(base64);
+		return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+	}
+	
+	function subNotifications() {
+		//Check if push manager is supported on this browser
+		if (!(registration && ('PushManager' in window))) return
+
+		if (!canPrompt()) return
+
+		//Only request once a week (Prevent browsers from blocking this site)
+		localStorage.setItem("notifsLastPrompted", Date.now().toString())
+
+		Notification.requestPermission()
+		.then(async function(permissionResult) {
+			if (permissionResult === 'granted') {
+				//Notifications are enabled
+				//Create subscription
+				const subscribeOptions = {
+					userVisibleOnly: true,
+					applicationServerKey: urlBase64ToUint8Array(
+						'BGyra8TIIln-swj30Hi4ZulNFcTe_EcmhqhIs0W1gMQv6ufiEorqnE-KvcgIO6kIfia6Jq0XYdHGv10jUdhiEko'
+					)
+				};
+
+				let pushSubscription = await registration.pushManager.subscribe(subscribeOptions)
+				if(!pushSubscription) throw new Error('Failed to subscribe')
+
+				fetch('/api/notifications/subscribe', {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify(pushSubscription)
+				})
+				.then(res => res.json())
+				.then(res => {
+					if(!res.success) {
+						if(res.reason) alert("Error: " + res.reason)
+						else alert("An unexpected error occured...")
+					}
+				})
+				.catch(()=>alert("Failed to contact the server or an unexpected response was received..."))
+			}
+			else {
+				throw new Error('We weren\'t granted permission.');
+			}
+		})
+	}
+	
+	//Register the service worker for notification display
+	if ('serviceWorker' in navigator) { 
+		//Service worker is supported on this browser
+		
+		//Register the service worker
+		navigator.serviceWorker.register('/js/service-worker.js?cb=2')
+		.then(function(_registration) {
+			console.log('Service worker successfully registered.');
+			
+			registration = _registration
+		})
+		.catch(function(err) {
+			console.warn('Unable to register service worker.', err);
+		});
+	}
+</script>
+                </main>
+            </div>
+            
+		</div>
+        
+        <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+        <script type="text/javascript" src="/js/prism.js"></script>
+		<script>
+            //Link clicked from negative reputation user warning
+            function warnLinks(e) {
+                e.preventDefault()
+                if(e.target.nodeName  !== "A") return
+                if(selfURLRegex.test(e.target.href)) return
+                if(/^(https?:\/\/)?virustotal.com/.test(e.target.href)) return
+                var confirmed = confirm("WARNING: This user has a low reputation. Their links may be fake and lead lead to malware. Be cautious!");
+                confirmed && window.open(e.target, '_blank');
+            };
+
+            
+
+            
+
+            document.addEventListener('click', function (event) {
+                if (event.target.classList.contains('btnLikeReply')){
+                    let trid = event.target.getAttribute("data-trid")
+                    fetch("/api/forum/reply/togglelike", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({trid})
+                    })
+                    .then(res => res.json())
+                    .then(res => {
+                        if(res.success) {
+                            if(event.target.textContent < res.likes) event.target.classList.add("liked")
+                            else event.target.classList.remove("liked")
+                            event.target.textContent = res.likes
+                        }
+                        else {
+                            if(res.reason) alert("Error: " + res.reason)
+                            else alert("An unexpected error occured...")
+                        }
+                    })
+                    .catch(()=>alert("Failed to contact the server or an unexpected response was received..."))
+                }
+            })
+
+            $(document).ready(function(){
+                
+
+                $('.btn_deletereply').click(function(){
+                    if(!confirm("You are about to delete a reply.")) return
+
+                    var replyCard = $(this).closest(".replycard")
+                    var replyGroup = $(this).closest(".replygroup")
+                    
+                    fetch("/api/forum/reply", {
+                        method: "DELETE",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({trid: $(this).attr('data-trid')}),
+                    })
+                    .then(res => res.json())
+                    .then(res => {
+                        if(!res.success) return alert(res.reason || "Unknown server error occured")
+                        
+                        if(res.deletedThread) document.location.href = "/forum";
+
+                        //removes the reply card
+                        replyCard.remove()
+                        //Removes the reply group if there is no more replies in the group
+                        if(replyGroup.find(".replycard").length <= 0) {
+                            if(replyGroup.parent().parent().hasClass("comments")) replyGroup.parent().parent().remove()
+                            else replyGroup.remove()
+                        }
+                    })
+                    .catch((e)=>{
+                        alert("Failed to contact the server or an unexpected response was received...")
+                        console.log(e)
+                    })
+                })
+            })
+
+            
+
+
+            /** Reply Creator **/
+
+            let tinymceOptions = {
+                license_key: 'gpl',
+                menubar: false,
+                plugins: 'link lists codesample',
+                toolbar: 'bold italic underline strikethrough | alignleft aligncenter alignright | fontsize forecolor | bullist numlist hr codesample | undo redo',
+                height: 300,
+                content_style: "p {margin: 0}",
+                relative_urls: false,
+                remove_script_host : true,
+                codesample_languages: [
+                    { text: 'Lua', value: 'lua' },
+                    { text: 'C++', value: 'cpp' },
+                    { text: 'Rust', value: 'rust' },
+                    { text: 'C#', value: 'csharp' },
+                    { text: 'Python', value: 'python' },
+                    { text: 'PHP', value: 'php' },
+                    { text: 'JavaScript', value: 'javascript' },
+                    { text: 'HTML/XML', value: 'markup' },
+                    { text: 'CSS', value: 'css' },
+                ],
+                custom_colors: false,
+                color_map: [
+                    "CD201F", "Red",
+                    "E11D48", "Rose",
+                    "C0392B", "Pomegranate",
+                    "1ABC9C", "Turquoise",
+                    "2ECC71", "Emerland",
+                    "3498DB", "Peterriver",
+                    "2980B9", "Belizehole",
+                    "E67E22", "Carrot",
+                    "F1C40F", "Sunflower",
+                    "6D28D9", "Violet",
+                    "9333EA", "Purple",
+                    "C026D3", "Fuchsia",
+                    "34495E", "Wet Asphalt",
+                    "795548", "Brown",
+                ],
+                skin: "oxide-dark",
+                content_css: "/css/main.css?v=27&v2=3,/css/themes/night.css?v=27,/css/tinymce-content.css?v=27",
+                highlight_on_focus: false,
+            }
+
+            let replyCreatorEditor
+            let newReplyCaptchaId
+            tinymce.init({
+                ...tinymceOptions, 
+                selector: '#editor',
+                setup: function(editor) {
+                    editor.on('Paste Change input Undo Redo SetContent', function (event) {
+                        //Renders captcha only when the user begins to type
+                        if(newReplyCaptchaId === undefined) newReplyCaptchaId = grecaptcha.render(document.querySelector('#replyform .grecaptcha'), {theme: "dark"})
+                    });
+                }
+            })
+            .then(r => {
+                replyCreatorEditor = r[0]
+            })
+
+            function PostReply(){
+                fetch('/api/forum/reply', {
+					method: "POST",
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+					body: JSON.stringify({
+                        'g-recaptcha-response': grecaptcha.getResponse(newReplyCaptchaId),
+                        content: replyCreatorEditor.getContent(),
+                        tid: '37448'
+                    }),
+				})
+				.then(res => res.json())
+                .then(res => {
+                    if(res.success){
+                        saveDraft = false
+                        localStorage.removeItem('reply-draft')
+                        document.location.href = `/forum/t/37448?r=${res.replyId}`
+                    } else {
+                        document.getElementById('errormessage').innerHTML = res.reason || 'Unknown error occured...'
+                    }
+                })
+				.catch(()=>document.getElementById('errormessage').innerHTML = "Failed to contact the server.")
+
+				grecaptcha.reset(newReplyCaptchaId);
+			}
+            
+            /* Drafts */
+            var saveDraft = true
+
+            //Load draft
+            var draft = JSON.parse(localStorage.getItem("reply-draft"))
+            if(draft && (draft.tid === 37448)) document.getElementById("editor").value = draft.content
+            else localStorage.removeItem('reply-draft')
+
+            //Save draft on abrupt exit
+            window.onbeforeunload = function () {
+                if(!saveDraft) return
+                let content = replyCreatorEditor.getContent()
+
+                //Don't cache possibly incomplete replies
+                if(content.length < 10) return localStorage.removeItem('reply-draft')
+
+                if(content) localStorage.setItem('reply-draft', JSON.stringify({tid: 37448, content}))
+                else localStorage.removeItem('reply-draft')
+            };
+
+
+            /** Reply Editor **/
+
+
+            async function EditReply(trid){
+                let replyCard = document.querySelector(`.replycard[data-trid="${trid}"]`)
+                let replyEditor = replyCard.querySelector('.replyEditor')
+                let thread_replycontent = replyCard.querySelector(".thread_replycontent")
+                let originalReplyHTML = thread_replycontent.innerHTML
+                let replyEditorControls = replyCard.querySelector('.replyEditorControls')
+                let replyId = replyCard.getAttribute('data-trid')
+
+                let dbReplyHTML = await fetch(`/api/forum/reply?trid=${replyId}`, {
+                    method: "GET",
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                })
+                .then(res => res.json())
+                .then(res => {
+                    if(res.success){
+                        return res.html
+                    } 
+                    else {
+                        return res.reason || 'Unknown error occured...'
+                    }
+                })
+                .catch(() => "Failed to contact the server.")
+
+                //Hide actual reply
+                thread_replycontent.classList.add("hidden")
+
+                // Display editor
+                let selector = `.replycard[data-trid="${trid}"] .replyEditor`
+                let editor = await tinymce.init({
+                    ...tinymceOptions, 
+                    selector,
+                })
+                .then(r => r[0])
+
+                //Show editor controls
+                replyEditorControls.classList.remove("hidden")
+
+                editor.setContent(dbReplyHTML)
+
+                //Handle cancel button
+                replyEditorControls.querySelector('button[name="cancel"]').onclick = () => {
+                    editor.remove()
+                    replyEditorControls.classList.add("hidden")
+                    replyEditor.innerHTML = ""
+                    thread_replycontent.classList.remove("hidden")
+                }
+
+                //Handle save button
+                replyEditorControls.querySelector('button[name="save"]').onclick = () => {
+                    let content = editor.getContent()
+
+                    fetch('/api/forum/reply', {
+                        method: "PATCH",
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            content,
+                            trid: replyId,
+                        }),
+                    })
+                    .then(res => res.json())
+                    .then(res => {
+                        if(res.success){
+                            if(res.verificationRequired) document.getElementById('errormessage').innerHTML =  "Reply edit submitted and will be posted when a moderator reviews it"
+                            else document.location.reload()
+                        } 
+                        else {
+                            alert(res.reason || 'Unknown error occured...')
+                        }
+                    })
+                    .catch(()=>alert("Failed to contact the server."))
+                }
+            }
+
+
+            /** Comment Creator **/
+
+            async function AddComment(trid){
+                let replyCard = document.querySelector(`.replycard[data-trid="${trid}"]`)
+                let commentCreator = replyCard.querySelector('.comment-creator')
+
+                //Don't reexecute if the comment creator is already shown
+                if(!commentCreator.classList.contains('hidden')) return
+
+                commentCreator.classList.remove('hidden')
+                
+                let selector = `.replycard[data-trid="${trid}"] .comment-creator-editor`
+                let editor = await tinymce.init({
+                    ...tinymceOptions, 
+                    toolbar: 'bold italic underline strikethrough forecolor | bullist numlist link codesample | undo redo',
+                    selector,
+                    setup: function(editor) {
+                        editor.on('Paste Change input Undo Redo', function () {
+                            //Renders captcha only when the user begins to type
+                            if(!commentCreator.getAttribute("data-captchaId")) {
+                                let captchaId = grecaptcha.render(commentCreator.querySelector('.grecaptcha'), {theme: "dark"})
+                                commentCreator.setAttribute("data-captchaId", captchaId)
+                            }
+                        });
+                    },
+                })
+                .then(r => r[0])
+
+                let btnPost = replyCard.querySelector('.commentControls [name="post"]')
+                btnPost.onclick = function(){
+                    fetch('/api/forum/reply', {
+                        method: "POST",
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            'g-recaptcha-response': grecaptcha.getResponse(commentCreator.getAttribute("data-captchaId")),
+                            content: editor.getContent(),
+                            trid,
+                        }),
+                    })
+                    .then(res => res.json())
+                    .then(res => {
+                        if(res.success){
+                            document.location.href = `/forum/t/37448?r=${res.replyId}`
+                        } 
+                        else {
+                            alert(res.reason || 'Unknown error occured...')
+                        }
+                    })
+                    .catch(() => alert("Failed to contact the server."))
+
+                    grecaptcha.reset(commentCreator.getAttribute("data-captchaId"));
+                }
+
+                let btnCancel = replyCard.querySelector('.commentControls [name="cancel"]')
+                btnCancel.onclick = function(){
+                    commentCreator.classList.add("hidden")
+                    editor.remove()
+                    if(commentCreator.getAttribute("data-captchaId")) grecaptcha?.reset(commentCreator.getAttribute("data-captchaId"))
+                }
+            }
+
+            async function LoadComments(buttonElem){
+                let commentOnTrid = buttonElem.closest("[data-trid]").getAttribute("data-trid")
+                let commentGroups = buttonElem.parentElement.querySelector(".commentGroups")
+                let lastCommentGroup = commentGroups.querySelector(".replygroup:last-of-type")
+                let lastCommenter = lastCommentGroup.querySelector(".commentPfp").getAttribute("href").match(/\d+/)[0]
+                let lastCommentId = lastCommentGroup.querySelector(".replycard:last-of-type").getAttribute("data-trid")
+
+                let res = await fetch(`/api/forum/thread/comments?trid=${commentOnTrid}&fromId=${lastCommentId}`, {
+                    method: "GET",
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                })
+                .then(res => res.json())
+                .catch(()=>document.getElementById('errormessage').innerHTML = "Failed to contact the server.")
+
+                if(!res.success) return alert(res.reason || 'Unknown error occured...')
+
+                let comments = res.comments
+                if(!res.moreAvailable) buttonElem.remove()
+                
+                comments.forEach((comment, index) => {
+                    let nextCommentertUid = comments[index+1]?.uid
+
+                    let appendHTML = ""
+
+                    //Open new reply group if previous replier is different
+                    if(lastCommenter != comment.uid) {
+                        appendHTML += `
+                        <div class="comment replygroup">
+                            <a class="commentPfp" style="background-image: url('${comment.account.profilepicture}')" href="/profile?uid=${comment.uid}"></a>
+                            <div>
+                                <p class="verticalCenter lessgapchildrenx">
+                                    <a class="username ${comment.account.highestRole}" href="/profile?uid=${comment.uid}">
+                                        ${comment.account.isOnline ? '<span class="online-icon"title="online"></span>' : '' }
+                                        ${comment.account.username}
+                                    </a>
+                                    <span><span class="${comment.account.reputation>0 ? "good" : ""}${comment.account.reputation < 0 ? "bad" : ""}">${comment.account.reputation}</span> Reputation</span>
+                                </p>
+                        `
+                    }
+                    appendHTML += `
+                                <!--Reply Metadata-->
+                                <div class="replycard" data-trid="${comment._id}">
+                                    <div style="position: relative">
+                                        <p class="note">
+                                            ${lastCommenter == comment.uid ? "Added" : "Commented"}
+                                            ${TimeStamp.Beautify(comment.date)}
+                                        </p>
+                                        ${comment.verified === false && '<p class="note" style="color: var(--red)">Unverified Post - Will not display publicly until a moderator reviews it</p>'}
+                                    </div>
+                                    <!--Reply Content-->
+                                    <div class="replyEditor"></div>
+                                    <div 
+                                    class="thread_replycontent limitReplyHeight"
+                                    ${comment.reputation <= 0 ? 'onclick="warnLinks(event)"' : ""}
+                                    >${comment.content}</div>
+                                    <div class="replyEditorControls hidden padding">
+                                        <button name="cancel" class="round border1 padding">Cancel</button>
+                                        <button name="save" class="round border1 padding">Save Changes</button>
+                                    </div>
+                                    <ul class="reply_menu verticalCenter gapchildrenx">
+                                        <li><p class="btnLikeReply verticalCenter ${comment.liked ? "liked" : ""}" data-trid="${comment._id}">${comment.likes}</p></li>
+                                        ${"" == comment.uid ? `<li onclick="EditReply(${comment._id})">Edit</li>` : ''}
+                                        ${ comment.deletable == true ? `<li><span class="red btn_deletereply" data-trid="${comment._id}">X</span></li>` : ''}
+                                    </ul>
+                                </div>
+                    `
+                    //Close reply group if the next replier is different
+                    if(nextCommentertUid != comment.uid){
+                        appendHTML += `
+                            </div>
+                        </div>
+                        `
+                    }
+
+                    if(lastCommenter != comment.uid) commentGroups.innerHTML += appendHTML
+                    else lastCommentGroup.querySelector("* > div").innerHTML += appendHTML
+
+                    lastCommentGroup = commentGroups.querySelector(".replygroup:last-of-type")
+                    lastCommenter = comment.uid
+                    lastCommentId = comment._id
+                })
+            }
+
+            document.querySelector("body").onload = function(){
+                
+
+                //Embed images in thread and signature content
+                Array.prototype.forEach.call([...document.getElementsByClassName("thread_replycontent"), ...document.getElementsByClassName("signature")], function(threadReply){
+                    HTMLToOembed(threadReply, { fileDomainWhitelist: true })
+                })
+            }
+        </script>
+	</body>
+</html>
